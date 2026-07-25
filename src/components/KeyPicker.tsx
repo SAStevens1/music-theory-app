@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Key, Mode, SHARP_NAMES } from '../theory/notes';
+import { useTheme } from '../ThemeContext';
+import { MONO_FONT } from '../theme';
 
 interface KeyPickerProps {
   value: Key;
@@ -8,6 +10,8 @@ interface KeyPickerProps {
 }
 
 export function KeyPicker({ value, onChange }: KeyPickerProps) {
+  const { colors } = useTheme();
+
   return (
     <View>
       <View style={styles.grid}>
@@ -16,10 +20,13 @@ export function KeyPicker({ value, onChange }: KeyPickerProps) {
           return (
             <TouchableOpacity
               key={name}
-              style={[styles.tonicButton, selected && styles.tonicButtonSelected]}
+              style={[
+                styles.tonicButton,
+                { backgroundColor: selected ? colors.primary : colors.surfaceAlt, borderColor: selected ? colors.primary : colors.border },
+              ]}
               onPress={() => onChange({ ...value, tonic })}
             >
-              <Text style={[styles.tonicText, selected && styles.tonicTextSelected]}>{name}</Text>
+              <Text style={[styles.tonicText, { color: selected ? colors.onPrimary : colors.text }]}>{name}</Text>
             </TouchableOpacity>
           );
         })}
@@ -30,11 +37,14 @@ export function KeyPicker({ value, onChange }: KeyPickerProps) {
           return (
             <TouchableOpacity
               key={mode}
-              style={[styles.modeButton, selected && styles.modeButtonSelected]}
+              style={[
+                styles.modeButton,
+                { backgroundColor: selected ? colors.primary : colors.surfaceAlt, borderColor: selected ? colors.primary : colors.border },
+              ]}
               onPress={() => onChange({ ...value, mode })}
             >
-              <Text style={[styles.modeText, selected && styles.modeTextSelected]}>
-                {mode === 'major' ? 'Major' : 'Minor'}
+              <Text style={[styles.modeText, { color: selected ? colors.onPrimary : colors.text }]}>
+                {mode === 'major' ? 'MAJOR' : 'MINOR'}
               </Text>
             </TouchableOpacity>
           );
@@ -46,20 +56,9 @@ export function KeyPicker({ value, onChange }: KeyPickerProps) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginBottom: 12 },
-  tonicButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#eee',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tonicButtonSelected: { backgroundColor: '#2b6cb0' },
-  tonicText: { fontSize: 14, fontWeight: '600', color: '#333' },
-  tonicTextSelected: { color: '#fff' },
+  tonicButton: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  tonicText: { fontSize: 14, fontWeight: '600', fontFamily: MONO_FONT },
   modeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  modeButton: { paddingVertical: 8, paddingHorizontal: 20, borderRadius: 16, backgroundColor: '#eee' },
-  modeButtonSelected: { backgroundColor: '#2b6cb0' },
-  modeText: { fontSize: 14, fontWeight: '600', color: '#333' },
-  modeTextSelected: { color: '#fff' },
+  modeButton: { paddingVertical: 8, paddingHorizontal: 20, borderRadius: 4, borderWidth: 1 },
+  modeText: { fontSize: 13, fontWeight: '600', fontFamily: MONO_FONT, letterSpacing: 1 },
 });

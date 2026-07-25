@@ -1,4 +1,4 @@
-# Music Theory Explorer
+# Prototype: Chord MK1
 
 A self-contained mobile app for exploring music theory on a fretted instrument. Pick a key, see its scale and diatonic chord progression, choose your instrument, and tap any note or chord to see a fretting diagram — in both right- and left-handed orientations.
 

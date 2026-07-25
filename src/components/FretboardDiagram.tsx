@@ -4,6 +4,8 @@ import Svg, { Line, Circle, Text as SvgText } from 'react-native-svg';
 import { Instrument } from '../theory/instruments';
 import { PitchClass, pitchClassOf } from '../theory/notes';
 import { FrettedNote } from '../theory/voicing';
+import { useTheme } from '../ThemeContext';
+import { MONO_FONT } from '../theme';
 
 export type Handedness = 'right' | 'left';
 
@@ -48,6 +50,7 @@ export function FretboardDiagram({
   handedness,
   label,
 }: FretboardDiagramProps) {
+  const { colors } = useTheme();
   const numStrings = instrument.tuning.length;
 
   const frettedPositions = voicing.map((v) => v.fret).filter((f): f is number => f !== null && f > 0);
@@ -72,15 +75,22 @@ export function FretboardDiagram({
 
   return (
     <View style={styles.container}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? <Text style={[styles.label, { color: colors.text }]}>{label}</Text> : null}
       <Svg width={WIDTH} height={height}>
         {openPosition ? (
-          <Line x1={SIDE_MARGIN} y1={TOP_MARGIN} x2={WIDTH - SIDE_MARGIN} y2={TOP_MARGIN} stroke="#222" strokeWidth={5} />
+          <Line x1={SIDE_MARGIN} y1={TOP_MARGIN} x2={WIDTH - SIDE_MARGIN} y2={TOP_MARGIN} stroke={colors.fretboardNut} strokeWidth={5} />
         ) : (
           <>
-            <Line x1={SIDE_MARGIN} y1={TOP_MARGIN} x2={WIDTH - SIDE_MARGIN} y2={TOP_MARGIN} stroke="#888" strokeWidth={2} />
-            <SvgText x={SIDE_MARGIN - 6} y={TOP_MARGIN + HEIGHT_PER_FRET / 2 + 4} fontSize={12} fill="#444" textAnchor="end">
-              {`${startFret}fr`}
+            <Line x1={SIDE_MARGIN} y1={TOP_MARGIN} x2={WIDTH - SIDE_MARGIN} y2={TOP_MARGIN} stroke={colors.fretboardFretLine} strokeWidth={2} />
+            <SvgText
+              x={SIDE_MARGIN - 6}
+              y={TOP_MARGIN + HEIGHT_PER_FRET / 2 + 4}
+              fontSize={12}
+              fontFamily={MONO_FONT}
+              fill={colors.fretboardLabel}
+              textAnchor="end"
+            >
+              {`${startFret}FR`}
             </SvgText>
           </>
         )}
@@ -92,7 +102,7 @@ export function FretboardDiagram({
             y1={fretLineY(startFret + i)}
             x2={WIDTH - SIDE_MARGIN}
             y2={fretLineY(startFret + i)}
-            stroke="#888"
+            stroke={colors.fretboardFretLine}
             strokeWidth={1}
           />
         ))}
@@ -108,24 +118,33 @@ export function FretboardDiagram({
                 y1={TOP_MARGIN}
                 x2={x}
                 y2={TOP_MARGIN + rows * HEIGHT_PER_FRET}
-                stroke="#333"
+                stroke={colors.fretboardString}
                 strokeWidth={strokeWidth}
               />
               {note.fret === null && (
-                <SvgText x={x} y={TOP_MARGIN - 26} fontSize={16} fill="#a33" textAnchor="middle">
+                <SvgText x={x} y={TOP_MARGIN - 26} fontSize={16} fontFamily={MONO_FONT} fill={colors.danger} textAnchor="middle">
                   X
                 </SvgText>
               )}
-              {note.fret === 0 && <Circle cx={x} cy={TOP_MARGIN - 20} r={7} stroke="#333" strokeWidth={2} fill="none" />}
+              {note.fret === 0 && (
+                <Circle cx={x} cy={TOP_MARGIN - 20} r={7} stroke={colors.fretboardOpenRing} strokeWidth={2} fill="none" />
+              )}
               {note.fret !== null && note.fret > 0 && (
                 <React.Fragment>
                   <Circle
                     cx={x}
                     cy={fretDotY(note.fret)}
                     r={12}
-                    fill={pitchClassOf(openMidi + note.fret) === rootPitchClass ? '#2b6cb0' : '#333'}
+                    fill={pitchClassOf(openMidi + note.fret) === rootPitchClass ? colors.fretboardDotRoot : colors.fretboardDotOther}
                   />
-                  <SvgText x={x} y={fretDotY(note.fret) + 4} fontSize={11} fill="#fff" textAnchor="middle">
+                  <SvgText
+                    x={x}
+                    y={fretDotY(note.fret) + 4}
+                    fontSize={11}
+                    fontFamily={MONO_FONT}
+                    fill={pitchClassOf(openMidi + note.fret) === rootPitchClass ? colors.onPrimary : colors.fretboardDotOtherText}
+                    textAnchor="middle"
+                  >
                     {intervalLabel(pitchClassOf(openMidi + note.fret), rootPitchClass, chordPitchClasses)}
                   </SvgText>
                 </React.Fragment>
@@ -140,5 +159,5 @@ export function FretboardDiagram({
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 18, fontWeight: '600', marginBottom: 6, color: '#222' },
+  label: { fontSize: 18, fontWeight: '600', marginBottom: 6, fontFamily: MONO_FONT, letterSpacing: 1 },
 });

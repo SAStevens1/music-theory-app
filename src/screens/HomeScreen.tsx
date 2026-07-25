@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, Text, StyleSheet, StatusBar } from 'react-native';
+import { ScrollView, Text, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Key, PitchClass } from '../theory/notes';
 import { Instrument, INSTRUMENTS } from '../theory/instruments';
 import { Chord } from '../theory/chords';
@@ -9,26 +11,32 @@ import { HandednessToggle } from '../components/HandednessToggle';
 import { ScaleChordList } from '../components/ScaleChordList';
 import { FingeringModal, Selection } from '../components/FingeringModal';
 import { Handedness } from '../components/FretboardDiagram';
+import { useTheme } from '../ThemeContext';
+import { MONO_FONT } from '../theme';
 
 export function HomeScreen() {
   const [musicKey, setMusicKey] = useState<Key>({ tonic: 0, mode: 'major' });
   const [instrument, setInstrument] = useState<Instrument>(INSTRUMENTS.guitar6);
   const [handedness, setHandedness] = useState<Handedness>('right');
   const [selection, setSelection] = useState<Selection>(null);
+  const { colors, scheme } = useTheme();
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.appTitle}>Music Theory Explorer</Text>
+        <Text style={styles.appTitle}>
+          <Text style={{ color: colors.mutedText }}>PROTOTYPE: CHORD </Text>
+          <Text style={{ color: colors.primary }}>MK1</Text>
+        </Text>
 
-        <Text style={styles.sectionTitle}>Key</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedText, borderBottomColor: colors.border }]}>Key</Text>
         <KeyPicker value={musicKey} onChange={setMusicKey} />
 
-        <Text style={styles.sectionTitle}>Instrument</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedText, borderBottomColor: colors.border }]}>Instrument</Text>
         <InstrumentPicker value={instrument} onChange={setInstrument} />
 
-        <Text style={styles.sectionTitle}>Handedness</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedText, borderBottomColor: colors.border }]}>Handedness</Text>
         <HandednessToggle value={handedness} onChange={setHandedness} />
 
         <ScaleChordList
@@ -51,8 +59,25 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1 },
   content: { padding: 20, paddingBottom: 60 },
-  appTitle: { fontSize: 24, fontWeight: '800', color: '#1a202c', marginBottom: 20, textAlign: 'center' },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: '#718096', textTransform: 'uppercase', marginBottom: 8, marginTop: 4 },
+  appTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    fontFamily: MONO_FONT,
+    letterSpacing: 1.5,
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: MONO_FONT,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginBottom: 8,
+    marginTop: 4,
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+  },
 });
