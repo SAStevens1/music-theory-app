@@ -1,15 +1,17 @@
 {
   "expo": {
-    "name": "music-theory-app",
+    "name": "Music Theory Explorer",
     "slug": "music-theory-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sastevens1.musictheoryexplorer"
     },
     "android": {
+      "package": "com.sastevens1.musictheoryexplorer",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +22,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d1170787-89cc-4309-8140-4c7dd482155c"
+      }
+    },
+    "owner": "sastevens1"
   }
 }
